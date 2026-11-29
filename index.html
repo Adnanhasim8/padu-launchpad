@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PADU — Launchpad on GIWA · Powered by Ammora SDK</title>
+<meta name="description" content="PADU is a community launchpad on GIWA Sepolia built with the Ammora SDK. Discover live launches straight from the Ammora launch factory, get live swap quotes, and launch your own token.">
+<style>
+  :root{
+    --bg:#07090f; --panel:#0d1119; --panel2:#111827; --line:#1e293b; --txt:#e2e8f0; --mut:#8b98ad;
+    --acc:#7c5cff; --acc2:#22d3ee; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --grad:linear-gradient(100deg,#7c5cff,#22d3ee);
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--acc2);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  header{position:sticky;top:0;z-index:30;background:rgba(7,9,15,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:16px;padding:12px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:.5px;color:var(--txt)}
+  .logo:hover{text-decoration:none}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:18px;color:#fff;box-shadow:0 4px 18px rgba(124,92,255,.45)}
+  .badge{font-size:11px;font-weight:700;color:#0b1020;background:var(--acc2);border-radius:99px;padding:2px 9px;vertical-align:2px}
+  nav{display:flex;gap:4px;margin-left:8px}
+  nav button{background:none;border:0;color:var(--mut);font:600 14px inherit;padding:8px 13px;border-radius:9px;cursor:pointer}
+  nav button.on{color:#fff;background:var(--panel2)}
+  .sp{flex:1}
+  .net{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;gap:7px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good)}
+  .btn{background:var(--grad);color:#fff;border:0;font:700 14px inherit;padding:9px 18px;border-radius:11px;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.5;cursor:wait}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+  .hero{padding:44px 0 8px}
+  .hero h1{font-size:40px;line-height:1.12;margin:0 0 10px;font-weight:850}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--mut);max-width:640px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 6px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{font-size:23px;display:block}
+  .stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}
+  .tools input,.tools select{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 13px;font:14px inherit}
+  .tools input{flex:1;min-width:210px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px;padding-bottom:30px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.15s}
+  .card:hover{transform:translateY(-3px);border-color:var(--acc)}
+  .card .im{height:148px;background:#0a0e16;display:grid;place-items:center;overflow:hidden}
+  .card .im img{width:100%;height:100%;object-fit:cover}
+  .card .av{font-size:34px;font-weight:850;color:#fff;width:100%;height:100%;display:grid;place-items:center}
+  .card .bd{padding:13px 15px 15px}
+  .card h3{margin:0 0 2px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sym{color:var(--acc2);font-weight:700;font-size:13px}
+  .meta{color:var(--mut);font-size:12px;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+  .tag{font-size:10.5px;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:1px 8px}
+  .msg{padding:34px 0;color:var(--mut);text-align:center}
+  .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc2);border-radius:50%;margin:0 auto 12px;animation:s 0.9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  section.view{display:none} section.view.on{display:block}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .kv{display:grid;grid-template-columns:170px 1fr;gap:7px 14px;font-size:14px}
+  .kv dt{color:var(--mut)} .kv dd{margin:0;word-break:break-all}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .dhead{display:flex;gap:20px;flex-wrap:wrap}
+  .dhead .im{width:190px;height:190px;border-radius:16px;overflow:hidden;background:#0a0e16;flex:none;display:grid;place-items:center}
+  .dhead .im img{width:100%;height:100%;object-fit:cover}
+  .cols{display:grid;grid-template-columns:1fr 360px;gap:14px;margin-top:14px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:31px}}
+  label{display:block;font-size:13px;color:var(--mut);margin:13px 0 5px}
+  input.f,textarea.f,select.f{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 13px;font:14px inherit}
+  textarea.f{resize:vertical;min-height:74px}
+  .note{font-size:12.5px;color:var(--mut)} .ok{color:var(--good)} .err{color:var(--bad)} .wrn{color:var(--warn)}
+  footer{border-top:1px solid var(--line);margin-top:26px;padding:22px 0 34px;color:var(--mut);font-size:13px}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:11.5px;color:var(--mut);margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#/discover"><span class="mark">P</span>PADU <span class="badge">GIWA</span></a>
+    <nav>
+      <button id="nav-discover" onclick="go('discover')">Discover</button>
+      <button id="nav-create" onclick="go('create')">Create token</button>
+    </nav>
+    <div class="sp"></div>
+    <div class="net"><span class="dot"></span><span>GIWA Sepolia · <span id="blk">…</span></span></div>
+    <button class="btn" id="connectBtn" onclick="connectWallet()">Connect wallet</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============ DISCOVER ============ -->
+  <section class="view" id="view-discover">
+    <div class="hero">
+      <h1>Find your next <em>community token</em>.</h1>
+      <p>PADU reads live launches directly from the Ammora launch factory on GIWA Sepolia — every card below is a real on-chain launch, decoded from <span class="mono">LaunchCreated</span> events with their on-chain metadata. Quotes are priced live with the Ammora SDK.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-count">–</b><span>Launches found</span></div>
+      <div class="stat"><b id="st-creators">–</b><span>Unique creators</span></div>
+      <div class="stat"><b id="st-img">–</b><span>With artwork</span></div>
+      <div class="stat"><b id="st-sdk">…</b><span>Ammora SDK</span></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name or symbol…" oninput="renderGrid()">
+      <select id="sort" onchange="renderGrid()">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="az">Name A–Z</option>
+      </select>
+      <button class="btn ghost" onclick="loadFeed(true)">↻ Rescan</button>
+    </div>
+    <div id="feedmsg" class="msg"><div class="spin"></div>Scanning the Ammora launch factory…</div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ============ DETAIL ============ -->
+  <section class="view" id="view-token">
+    <p style="margin:18px 0"><a href="#/discover">← Back to Discover</a></p>
+    <div id="tokendetail"><div class="msg"><div class="spin"></div>Loading token…</div></div>
+  </section>
+
+  <!-- ============ CREATE ============ -->
+  <section class="view" id="view-create">
+    <div class="hero">
+      <h1>Launch a token on <em>Ammora</em>.</h1>
+      <p>The plain launch call on the Ammora launch factory — <span class="mono">createLaunch</span> — with your metadata stored on-chain as a data URI, exactly like the tokens on the Discover page. PADU's own first token was launched this way.</p>
+    </div>
+    <div class="cols">
+      <div class="panel">
+        <label>Token name</label>
+        <input class="f" id="c-name" placeholder="e.g. Kopi Tubruk Club" maxlength="48" oninput="preview()">
+        <label>Symbol</label>
+        <input class="f" id="c-sym" placeholder="e.g. TUBRUK" maxlength="12" oninput="preview()">
+        <label>Description</label>
+        <textarea class="f" id="c-desc" placeholder="What is this community about?" maxlength="280" oninput="preview()"></textarea>
+        <label>X / Twitter link (optional)</label>
+        <input class="f" id="c-tw" placeholder="https://x.com/yourproject" oninput="preview()">
+        <label>Image URL (optional — leave empty for a generated cover)</label>
+        <input class="f" id="c-img" placeholder="https://… or data:image/…" oninput="preview()">
+        <label>Launch config ID (the public config used by live GIWA launches)</label>
+        <input class="f" id="c-cfg" type="number" value="114">
+        <p class="note">The factory stores metadata on-chain and rejects URIs longer than ~1,300 characters — keep the description short and the image small (the generated cover is a compact SVG for this reason).</p>
+        <p style="margin-top:18px"><button class="btn" id="launchBtn" onclick="launch()">Connect wallet &amp; launch</button></p>
+        <p class="note" id="launchmsg">Testnet only — GIWA Sepolia. Gas is test ETH from the faucet. Launching writes your metadata on-chain permanently.</p>
+      </div>
+      <div>
+        <div class="panel">
+          <h3 style="margin-top:0">Live preview</h3>
+          <div id="prev"></div>
+        </div>
+        <div class="panel" style="margin-top:14px">
+          <h3 style="margin-top:0">How it works</h3>
+          <p class="note">1 · Your metadata (name, symbol, description, image) is packed into a <span class="mono">data:application/json</span> URI — the same format real launches carry in their <span class="mono">LaunchCreated</span> event. Keep it under ~1,300 characters; the factory rejects longer URIs.<br><br>2 · PADU calls <span class="mono">createLaunch(name, symbol, metadataURI, configId)</span> on the Ammora launch factory <span class="mono">0x3535…68fA</span> — the plain launch path, proven live by PADU's own first token launch.<br><br>3 · The factory deploys your ERC-20 (6 decimals) and its bonding curve. Your token appears on this Discover page on the next scan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="pill">Built with @ammora-protocol/sdk</span><span class="pill">Ammora Season 2 · Builder Mission</span><span class="pill">GIWA Sepolia testnet</span>
+    <p>PADU is an independent community launchpad built by <b>adnanhasim</b> for the Ammora Season 2 Builder Mission. It reads the public Ammora launch factory on GIWA Sepolia and prices quotes with the Ammora SDK route client. Testnet tokens have no real-world value. Not affiliated with Ammora or Dunamu. Do your own research.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================= PADU — Ammora SDK launchpad on GIWA Sepolia ================= */
+const RPC = "https://sepolia-rpc.giwa.io";
+const EXPLORER = "https://sepolia-explorer.giwa.io";
+const CHAIN_ID = 91342;
+const FACTORY = "0x35353a2Dab7426EcCAe6f5FB267702a542ab68fA";
+const LAUNCH_TOPIC = "0x0d8c51804d67b6aa256e855176d3b6f5d0cc3657138b63947cc9eb5a1908d00a"; // LaunchCreated(address,address,address,uint256,bytes32,uint16,string)
+const WETH = "0x4200000000000000000000000000000000000006";
+let _id = 0, launches = [], account = null, sdkClient = null, sdkState = "loading";
+
+async function rpc(method, params) {
+  const r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++_id, method, params }) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message || "RPC error");
+  return j.result;
+}
+const short = a => a ? a.slice(0, 6) + "…" + a.slice(-4) : "—";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function parseMeta(uri) {
+  if (!uri || !uri.startsWith("data:application/json,")) return null;
+  const raw = uri.slice("data:application/json,".length);
+  try { return JSON.parse(decodeURIComponent(raw)); } catch { try { return JSON.parse(raw); } catch { return null; } }
+}
+function decodeLaunchLog(lg) {
+  const data = lg.data.slice(2);
+  const strOff = parseInt(data.slice(3 * 64, 4 * 64), 16) * 2;
+  const strLen = parseInt(data.slice(strOff, strOff + 64), 16);
+  const uri = new TextDecoder().decode(Uint8Array.from(data.slice(strOff + 64, strOff + 64 + strLen * 2).match(/.{2}/g).map(h => parseInt(h, 16))));
+  const meta = parseMeta(uri) || {};
+  return {
+    block: parseInt(lg.blockNumber, 16),
+    token: "0x" + lg.topics[1].slice(26), curve: "0x" + lg.topics[2].slice(26), creator: "0x" + lg.topics[3].slice(26),
+    configId: parseInt(data.slice(0, 64), 16),
+    name: meta.name, symbol: meta.symbol, description: meta.description || "",
+    twitter: meta.twitter || "", launchpad: meta.launchpad || "", image: meta.image || ""
+  };
+}
+async function loadFeed(manual) {
+  const msg = document.getElementById("feedmsg");
+  msg.style.display = "block"; msg.innerHTML = '<div class="spin"></div>Scanning the Ammora launch factory…';
+  document.getElementById("grid").innerHTML = "";
+  try {
+    const latest = parseInt(await rpc("eth_blockNumber", []), 16);
+    document.getElementById("blk").textContent = "block " + latest.toLocaleString();
+    const found = []; let end = latest;
+    for (let i = 0; i < 40 && found.length < 48; i++) {
+      const from = end - 9999;
+      const logs = await rpc("eth_getLogs", [{ fromBlock: "0x" + from.toString(16), toBlock: "0x" + end.toString(16), address: FACTORY, topics: [LAUNCH_TOPIC] }]);
+      for (const lg of logs.reverse()) { try { found.push(decodeLaunchLog(lg)); } catch (e) { /* skip malformed */ } }
+      end = from - 1;
+    }
+    launches = found;
+    document.getElementById("st-count").textContent = found.length;
+    document.getElementById("st-creators").textContent = new Set(found.map(x => x.creator)).size;
+    document.getElementById("st-img").textContent = found.filter(x => x.image).length;
+    msg.style.display = "none";
+    renderGrid();
+  } catch (e) {
+    msg.innerHTML = "Could not reach the GIWA RPC. <span class='err'>" + esc(e.message) + "</span>";
+  }
+}
+function hueOf(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function coverFor(x) {
+  if (x.image) return '<img alt="" src="' + esc(x.image) + '" onerror="this.parentNode.innerHTML=coverFallback(this.dataset.s)" data-s="' + esc(x.symbol || "?") + '">';
+  return coverFallback(x.symbol || "?");
+}
+function coverFallback(sym) {
+  const h = hueOf(sym);
+  return '<div class="av" style="background:linear-gradient(135deg,hsl(' + h + ',70%,45%),hsl(' + ((h + 60) % 360) + ',75%,32%))">' + esc(sym.slice(0, 4)) + "</div>";
+}
+function renderGrid() {
+  const q = (document.getElementById("q").value || "").toLowerCase();
+  const sort = document.getElementById("sort").value;
+  let list = launches.filter(x => !q || (x.name || "").toLowerCase().includes(q) || (x.symbol || "").toLowerCase().includes(q));
+  if (sort === "old") list = [...list].reverse();
+  if (sort === "az") list = [...list].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  document.getElementById("grid").innerHTML = list.map(x =>
+    '<article class="card" onclick="location.hash=\'#/token/' + x.token + '\">' +
+    '<div class="im">' + coverFor(x) + "</div>" +
+    '<div class="bd"><h3>' + esc(x.name || "Unnamed") + '</h3><span class="sym">$' + esc(x.symbol || "?") + "</span>" +
+    '<div class="meta"><span>by ' + short(x.creator) + "</span>" + (x.launchpad ? '<span class="tag">via ' + esc(x.launchpad) + "</span>" : "<span>#" + x.block + "</span>") + "</div></div></article>"
+  ).join("") || '<p class="msg">No launches match your search.</p>';
+}
+/* ---------- token detail ---------- */
+async function ethCall(to, data) { return rpc("eth_call", [{ to, data }, "latest"]); }
+function decStr(hex) {
+  if (!hex || hex === "0x") return "";
+  const b = hex.slice(2); let off = 64, len;
+  if (b.length > 128) { off = parseInt(b.slice(0, 64), 16) * 2; len = parseInt(b.slice(off, off + 64), 16); }
+  else len = b.length / 2;
+  const bytes = b.slice(off + (b.length > 128 ? 64 : 0), off + (b.length > 128 ? 64 : 0) + len * 2);
+  try { return new TextDecoder().decode(Uint8Array.from(bytes.match(/.{2}/g).map(h => parseInt(h, 16)))); } catch { return ""; }
+}
+async function showToken(addr) {
+  go("token");
+  const el = document.getElementById("tokendetail");
+  el.innerHTML = '<div class="msg"><div class="spin"></div>Loading token…</div>';
+  let x = launches.find(t => t.token.toLowerCase() === addr.toLowerCase());
+  try {
+    const [nm, sm, dc, ts] = await Promise.all([
+      ethCall(addr, "0x06fdde03"), ethCall(addr, "0x95d89b41"), ethCall(addr, "0x313ce567"), ethCall(addr, "0x18160ddd")]);
+    const decimals = parseInt(dc, 16), supply = Number(BigInt(ts)) / Math.pow(10, decimals);
+    if (!x) x = { token: addr, name: decStr(nm), symbol: decStr(sm), description: "", creator: "", curve: "", block: 0, image: "", twitter: "", launchpad: "", configId: "" };
+    let when = "";
+    if (x.block) { const blk = await rpc("eth_getBlockByNumber", ["0x" + x.block.toString(16), false]); when = new Date(parseInt(blk.timestamp, 16) * 1000).toUTCString(); }
+    el.innerHTML =
+      '<div class="dhead"><div class="im">' + coverFor(x) + '</div><div style="flex:1;min-width:260px">' +
+      "<h1 style='margin:4px 0 2px;font-size:30px'>" + esc(x.name || decStr(nm) || "Token") + ' <span class="sym">$' + esc(x.symbol || decStr(sm)) + "</span></h1>" +
+      "<p style='color:var(--mut);max-width:640px'>" + esc(x.description || "No description was stored on-chain.") + "</p>" +
+      (x.twitter ? '<p><a target="_blank" rel="noopener" href="' + esc(x.twitter) + '">' + esc(x.twitter) + "</a></p>" : "") +
+      '<p><a class="btn ghost" target="_blank" rel="noopener" href="' + EXPLORER + "/token/" + x.token + '">View on GIWA Explorer ↗</a></p></div></div>' +
+      '<div class="cols"><div class="panel"><h3 style="margin-top:0">On-chain facts</h3><dl class="kv">' +
+      "<dt>Token contract</dt><dd class='mono'>" + x.token + "</dd>" +
+      (x.curve ? "<dt>Bonding curve</dt><dd class='mono'>" + x.curve + "</dd>" : "") +
+      (x.creator ? "<dt>Creator</dt><dd class='mono'>" + x.creator + "</dd>" : "") +
+      "<dt>Total supply</dt><dd>" + supply.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " (decimals " + decimals + ")</dd>" +
+      (x.block ? "<dt>Launched</dt><dd>block " + x.block.toLocaleString() + (when ? " · " + esc(when) : "") + "</dd>" : "") +
+      (x.configId !== "" && x.configId !== undefined ? "<dt>Launch config</dt><dd>#" + x.configId + " · Ammora factory " + short(FACTORY) + "</dd>" : "") +
+      "</dl></div>" +
+      '<div class="panel"><h3 style="margin-top:0">Live quote · Ammora SDK</h3>' +
+      '<label>Amount in (ETH)</label><input class="f" id="q-amt" type="number" step="0.001" min="0" value="0.01">' +
+      '<p style="margin-top:12px"><button class="btn" onclick="getQuote(\'' + x.token + '\')">Get quote</button></p>' +
+      '<p class="note" id="q-out">Priced with <span class="mono">AmmoraRouteClient.quoteExactIn</span> from @ammora-protocol/sdk against GIWA Sepolia pools.</p></div></div>';
+  } catch (e) {
+    el.innerHTML = '<p class="msg">Could not load this token. <span class="err">' + esc(e.message) + "</span></p>";
+  }
+}
+/* ---------- Ammora SDK (loaded as an ES module from CDN) ---------- */
+async function initSdk() {
+  try {
+    const sdk = await import("https://esm.sh/@ammora-protocol/sdk@0.3.9");
+    if (!sdk.AmmoraRouteClient) throw new Error("AmmoraRouteClient not exported");
+    sdkClient = await sdk.AmmoraRouteClient.create({ chainId: CHAIN_ID });
+    sdkState = "live";
+  } catch (e) { sdkState = "unavailable: " + e.message; }
+  const el = document.getElementById("st-sdk");
+  if (el) el.textContent = sdkState === "live" ? "Live ✓" : "Fallback";
+}
+async function getQuote(token) {
+  const out = document.getElementById("q-out");
+  const amt = parseFloat(document.getElementById("q-amt").value || "0");
+  if (!amt) { out.innerHTML = '<span class="wrn">Enter an amount first.</span>'; return; }
+  if (!sdkClient) { out.innerHTML = '<span class="wrn">SDK route client is ' + esc(sdkState) + ' — quotes resume when the CDN module loads. You can still trade this token in the Ammora app.</span>'; return; }
+  out.textContent = "Quoting…";
+  try {
+    const amountIn = BigInt(Math.round(amt * 1e18));
+    const q = await sdkClient.quoteExactIn({ tokenIn: WETH, tokenOut: token, amountIn });
+    out.innerHTML = '<span class="ok">Quote:</span> ' + esc(JSON.stringify(q, (k, v) => typeof v === "bigint" ? v.toString() : v).slice(0, 420));
+  } catch (e) { out.innerHTML = '<span class="wrn">No route quoted for this pair right now (' + esc(e.message.slice(0, 140)) + "). New launches may still be on their bonding curve — buy from the token's launch page.</span>"; }
+}
+/* ---------- wallet + launch ---------- */
+async function ensureChain() {
+  const hex = "0x" + CHAIN_ID.toString(16);
+  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+  catch (e) {
+    if (e.code === 4902) await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: "GIWA Sepolia", rpcUrls: [RPC], blockExplorerUrls: [EXPLORER], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }] });
+    else throw e;
+  }
+}
+async function connectWallet() {
+  if (!window.ethereum) { alert("No browser wallet found. Install MetaMask or Rabby first."); return null; }
+  const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+  await ensureChain();
+  account = accs[0];
+  document.getElementById("connectBtn").textContent = short(account);
+  return account;
+}
+function buildMeta() {
+  const name = document.getElementById("c-name").value.trim(), sym = document.getElementById("c-sym").value.trim().toUpperCase();
+  let img = document.getElementById("c-img").value.trim();
+  if (!img) { // generated cover: compact SVG (the factory rejects metadata URIs over ~1,300 chars)
+    const h = hueOf(sym || "?");
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + h + ',70%,45%)"/><stop offset="1" stop-color="hsl(' + ((h + 60) % 360) + ',75%,32%)"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="218" font-family="Arial,sans-serif" font-size="84" font-weight="bold" fill="#ffffff" text-anchor="middle">' + (sym || "?").slice(0, 5) + "</text></svg>";
+    img = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
+  }
+  const meta = { name, symbol: sym, description: document.getElementById("c-desc").value.trim(), launchpad: "PADU" };
+  const tw = document.getElementById("c-tw").value.trim(); if (tw) meta.twitter = tw;
+  meta.image = img;
+  return { name, sym, uri: "data:application/json," + JSON.stringify(meta) };
+}
+function preview() {
+  const { name, sym, uri } = buildMeta();
+  let img = ""; try { img = JSON.parse(uri.slice(22)).image; } catch (e) {}
+  document.getElementById("prev").innerHTML =
+    '<div class="im" style="height:170px;border-radius:12px;overflow:hidden;background:#0a0e16;display:grid;place-items:center">' + (img ? '<img src="' + esc(img) + '" style="width:100%;height:100%;object-fit:cover">' : "") + "</div>" +
+    "<h3 style='margin:12px 0 2px'>" + esc(name || "Your token") + ' <span class="sym">$' + esc(sym || "SYM") + "</span></h3>" +
+    '<p class="note">Metadata URI (' + uri.length + ' chars) is generated in your browser and stored on-chain with the launch.</p>';
+}
+async function launch() {
+  const m = document.getElementById("launchmsg"), btn = document.getElementById("launchBtn");
+  const { name, sym, uri } = buildMeta();
+  if (!name || !sym) { m.innerHTML = '<span class="err">Name and symbol are required.</span>'; return; }
+  btn.disabled = true; m.textContent = "Preparing…";
+  try {
+    if (!window.ethers) { await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+    const acc = await connectWallet(); if (!acc) throw new Error("Wallet not connected");
+    const provider = new window.ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const cfg = BigInt(document.getElementById("c-cfg").value || "114");
+    if (uri.length > 1300) throw new Error("Metadata URI is " + uri.length + " chars — the factory rejects URIs over ~1,300. Shorten the description or use a smaller image.");
+    const iface = new window.ethers.Interface(["function createLaunch(string name, string symbol, string metadataURI, uint256 configId) returns (address token, address curve)"]);
+    const data = iface.encodeFunctionData("createLaunch", [name, sym, uri, cfg]);
+    m.textContent = "Confirm the launch in your wallet…";
+    const tx = await signer.sendTransaction({ to: FACTORY, data, value: 0 });
+    m.innerHTML = 'Broadcast: <a target="_blank" rel="noopener" href="' + EXPLORER + "/tx/" + tx.hash + '">' + tx.hash + "</a> — waiting for confirmation…";
+    const rc = await tx.wait();
+    m.innerHTML = '<span class="ok">Launched!</span> Tx <a target="_blank" rel="noopener" href="' + EXPLORER + "/tx/" + tx.hash + '">' + short(tx.hash) + '</a> · block ' + rc.blockNumber + ". Rescan Discover in a few seconds to see your token.";
+  } catch (e) { m.innerHTML = '<span class="err">Launch failed:</span> ' + esc((e.shortMessage || e.message || String(e)).slice(0, 220)); }
+  btn.disabled = false;
+}
+/* ---------- router ---------- */
+function go(v) {
+  for (const s of ["discover", "token", "create"]) document.getElementById("view-" + s).classList.toggle("on", s === v);
+  document.getElementById("nav-discover").classList.toggle("on", v === "discover");
+  document.getElementById("nav-create").classList.toggle("on", v === "create");
+  window.scrollTo(0, 0);
+}
+function route() {
+  const h = location.hash || "#/discover";
+  if (h.startsWith("#/token/")) showToken(h.slice(8));
+  else if (h.startsWith("#/create")) { go("create"); preview(); }
+  else go("discover");
+}
+window.addEventListener("hashchange", route);
+rpc("eth_blockNumber", []).then(h => document.getElementById("blk").textContent = "block " + parseInt(h, 16).toLocaleString()).catch(() => {});
+loadFeed(); initSdk(); route();
+</script>
+</body>
+</html>
